@@ -142,6 +142,11 @@ const dot = (kind: string) => <span className="mt-1.5 h-2 w-2 shrink-0 rounded-f
 const initials = (n: string) => n.split(" ").map((p) => p[0]).join("");
 const avatar = ["#6366f1", "#ec4899", "#f59e0b", "#14b8a6", "#8b5cf6"];
 
+// Older events also get their day, so "09:53" under "20:18" is clearly from another day.
+const day = (at: number) => {
+  const d = new Date(at * 1000);
+  return d.toDateString() === new Date().toDateString() ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+};
 const clock = (at: number) => new Date(at * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 function status(d: Ops) {
@@ -199,7 +204,7 @@ export const WIDGETS: Record<string, Widget> = {
         {!d.events.length && <p className="text-xs text-mute">Nothing yet.</p>}
         {d.events.map((e, k) => (
           <div key={k} className="flex gap-2.5 border-t border-line py-1.5 text-xs first:border-0">
-            <time className="w-9 shrink-0 text-mute">{e.at ? clock(e.at) : e.t}</time>{dot(e.kind)}<span>{e.text}</span>
+            <time className="w-11 shrink-0 text-mute">{e.at ? clock(e.at) : e.t}{e.at && day(e.at) && <small className="block text-[10px]">{day(e.at)}</small>}</time>{dot(e.kind)}<span>{e.text}</span>
           </div>
         ))}
       </div>
