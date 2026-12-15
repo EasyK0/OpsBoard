@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.1] - 2026-12-16
+
+### Changed
+- Online now shows each person's profile picture when the server sends one; the letter circle stays as the fallback.
+
 ## [0.3.0] - 2026-12-15
 
 ### Changed

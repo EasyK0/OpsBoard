@@ -189,7 +189,9 @@ export const WIDGETS: Record<string, Widget> = {
         {!d.pilots.length && <p className="text-xs text-mute">Nobody on the site right now.</p>}
         {d.pilots.map((p, k) => (
           <div key={k} className="flex items-center gap-2.5 border-t border-line py-2 text-xs first:border-0">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: avatar[k % 5] }}>{initials(p.name)}</span>
+            {p.avatar
+              ? <img src={p.avatar} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" />
+              : <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: avatar[k % 5] }}>{initials(p.name)}</span>}
             <div className="flex-1">{p.name}<small className="block text-[11px] text-mute">{p.where}</small></div>
             <span className={p.state === "Active" ? "text-ok" : "text-warn"}>● {p.state}</span>
           </div>
