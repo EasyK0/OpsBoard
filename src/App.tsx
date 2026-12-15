@@ -6,6 +6,9 @@ import { DEFAULT, WIDGETS } from "./widgets";
 
 type Saved = { items: Item[]; titles: Record<string, string>; dark: boolean };
 
+// Sidebar: the panel's own pages (the panel opens the tab named after "#"). The demo has no panel to open.
+const LINKS = [["🏠", "Home", "home"], ["📡", "Live", "live"], ["🗺️", "Map", "map"], ["💀", "Killboard", "kills"], ["📋", "7.62 list", "list762"], ["⚙️", "Settings", "settings"]];
+
 const KEY = "opsboard.v1";
 // Inside the WaBotEve panel the board starts dark, like the panel.
 const fresh = (): Saved => ({ items: DEFAULT, titles: {}, dark: location.pathname.startsWith("/ops") });
@@ -50,8 +53,11 @@ export default function App() {
     <div className="flex min-h-screen gap-4 p-4">
       <nav className="sticky top-4 hidden h-[calc(100vh-2rem)] w-16 shrink-0 flex-col items-center gap-3 rounded-3xl bg-side py-4 text-lg text-[#aab] md:flex">
         <i className="grid h-10 w-10 place-items-center rounded-xl bg-white font-extrabold text-acc not-italic">O</i>
-        <i className="grid h-10 w-10 place-items-center rounded-xl bg-acc text-white not-italic">▦</i>
-        {["◉", "☰", "⚑", "✉"].map((c) => <i key={c} className="grid h-10 w-10 place-items-center not-italic">{c}</i>)}
+        <i title="Ops" className="grid h-10 w-10 place-items-center rounded-xl bg-acc text-white not-italic">▦</i>
+        {LINKS.map(([icon, name, tab]) => (
+          <a key={tab} title={ops?.live ? name : name + " (in the WaBotEve panel)"} href={ops?.live ? (tab === "home" ? "/" : "/#" + tab) : undefined}
+            className="grid h-10 w-10 place-items-center rounded-xl grayscale hover:bg-white/10 hover:grayscale-0">{icon}</a>
+        ))}
         <span className="flex-1" />
         <button title="Light / dark" onClick={() => update({ dark: !dark })} className="grid h-10 w-10 place-items-center">{dark ? "☀" : "☾"}</button>
       </nav>

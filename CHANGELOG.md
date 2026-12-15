@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.2] - 2026-12-15
+
+### Fixed
+- The sidebar icons were decoration only. Inside the WaBotEve panel they now open its pages (Home, Live, Map,
+  Killboard, 7.62 list, Settings); in the demo they show what they stand for.
+
 ## [0.2.1] - 2026-12-15
 
 ### Fixed
