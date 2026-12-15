@@ -3,8 +3,8 @@ import type { Ops } from "./data";
 
 const tone: Record<string, string> = { ok: "var(--ok)", warn: "var(--warn)", bad: "var(--bad)", acc: "var(--acc)" };
 
-const path = (v: number[], w: number, h: number, max = Math.max(...v)) =>
-  v.map((n, k) => `${k ? "L" : "M"}${(k / (v.length - 1)) * w} ${h - (n / max) * h * 0.9}`).join(" ");
+const path = (v: number[], w: number, h: number, max = Math.max(...v, 1)) =>
+  v.length < 2 ? "" : v.map((n, k) => `${k ? "L" : "M"}${(k / (v.length - 1)) * w} ${h - (n / max) * h * 0.9}`).join(" ");
 
 function Spark({ v, color = "var(--acc)" }: { v: number[]; color?: string }) {
   return (
@@ -49,16 +49,17 @@ function Kpi({ icon, label, value, sub, chart, danger }: { icon: string; label: 
   );
 }
 
+type Series = Exclude<keyof Ops["week"], "days">;
+const SERIES: Series[] = ["visits", "people", "logins", "chat"];
+
 function Traffic({ d }: { d: Ops }) {
-  const [tab, setTab] = useState<keyof Ops["week"]>("visits");
+  const [tab, setTab] = useState<Series>("visits");
   const v = d.week[tab];
-  const max = Math.max(...d.week.visits) * 1.15;
-  const line = path(v, 600, 160, max);
-  const days = ["Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"];
+  const line = path(v, 600, 160, Math.max(...v, 1) * 1.15);
   return (
     <div className="flex h-full flex-col">
       <div className="mb-2 flex justify-end gap-1 text-[11px]">
-        {(Object.keys(d.week) as (keyof Ops["week"])[]).map((k) => (
+        {SERIES.map((k) => (
           <button key={k} onClick={() => setTab(k)}
             className={"rounded-full px-3 py-0.5 capitalize " + (k === tab ? "bg-ink text-bg" : "text-mute")}>{k}</button>
         ))}
@@ -74,12 +75,23 @@ function Traffic({ d }: { d: Ops }) {
         <path d={`${line} L600 160 L0 160Z`} fill="url(#fill)" />
         <path d={line} fill="none" stroke="var(--acc)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
       </svg>
-      <div className="mt-1 flex justify-between text-[10px] text-mute">{days.map((x) => <span key={x}>{x}</span>)}</div>
+      <div className="mt-1 flex justify-between text-[10px] text-mute">
+        {d.week.days.map((x, k) => <span key={k} className="text-center">{x}<b className="block text-ink">{v[k]}</b></span>)}
+      </div>
     </div>
   );
 }
 
+const pct = (n: number | null) => (n === null ? "–" : `${n}%`);
+
+function uptime(s: number | null) {
+  if (s === null) return "uptime –";
+  const days = Math.floor(s / 86400), hours = Math.floor((s % 86400) / 3600);
+  return days ? `uptime ${days} d ${hours} h` : `uptime ${hours} h ${Math.floor((s % 3600) / 60)} m`;
+}
+
 function Monitor({ d }: { d: Ops }) {
+  const cpu = d.cpu.at(-1), resp = d.resp.at(-1);
   const tile = (label: string, value: string, color: string) => (
     <div className="rounded-xl bg-white/5 p-2.5">
       <small className="block text-[10px] text-[#8f91b5]">{label}</small>
@@ -90,7 +102,7 @@ function Monitor({ d }: { d: Ops }) {
     <div className="flex h-full flex-col gap-3">
       <div className="flex items-center gap-2.5 rounded-2xl bg-white/5 p-2.5">
         <i className="grid h-9 w-9 place-items-center rounded-xl bg-acc not-italic">⛁</i>
-        <div><b className="block text-[13px]">netcup VPS · Debian 13</b><small className="text-[11px] text-[#8f91b5]">uptime 33 d 4 h · load 0.41</small></div>
+        <div><b className="block text-[13px]">{d.host.name} · {d.host.os.replace("GNU/Linux ", "")}</b><small className="text-[11px] text-[#8f91b5]">{uptime(d.host.uptime)} · load {d.host.load ?? "–"}</small></div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col rounded-2xl bg-black/25 p-2.5">
         <small className="text-[10px] tracking-widest text-[#8f91b5]">CPU % · LIVE</small>
@@ -103,12 +115,12 @@ function Monitor({ d }: { d: Ops }) {
         </svg>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        {tile("CPU", `${Math.round(d.cpu.at(-1)!)}%`, "#4ade80")}
-        {tile("RAM", `${d.ram}%`, "#fbbf24")}
-        {tile("Disk", `${d.disk}%`, "#67e8f9")}
-        {tile("Ping", `${d.ping}ms`, "#fb7185")}
-        {tile("Discord bot", `${d.botMs} ms ✓`, "#e8e8f5")}
-        {tile("ESI errors / h", String(d.esiErrors), "#e8e8f5")}
+        {tile("CPU", cpu === undefined ? "–" : `${Math.round(cpu)}%`, "#4ade80")}
+        {tile("RAM", pct(d.ram), "#fbbf24")}
+        {tile("Disk", pct(d.disk), "#67e8f9")}
+        {tile("Response", resp === undefined ? "–" : `${resp} ms`, "#fb7185")}
+        {tile("Load (1 min)", String(d.host.load ?? "–"), "#e8e8f5")}
+        {tile("Panel", `v${d.version}`, "#e8e8f5")}
       </div>
     </div>
   );
@@ -130,13 +142,21 @@ const dot = (kind: string) => <span className="mt-1.5 h-2 w-2 shrink-0 rounded-f
 const initials = (n: string) => n.split(" ").map((p) => p[0]).join("");
 const avatar = ["#6366f1", "#ec4899", "#f59e0b", "#14b8a6", "#8b5cf6"];
 
+const clock = (at: number) => new Date(at * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+function status(d: Ops) {
+  const down = d.services.filter((s) => s.tone === "bad").length;
+  const head = !down ? "All systems running" : down === 1 ? "1 service needs attention" : `${down} services need attention`;
+  return `${head} · ${d.errors} error${d.errors === 1 ? "" : "s"} in 24 h`;
+}
+
 export const WIDGETS: Record<string, Widget> = {
   hello: {
     name: "Welcome", title: "", w: 9, h: 4, minW: 4, minH: 3, bare: true,
-    body: () => (
+    body: (d) => (
       <div className="flex h-full flex-col justify-end">
-        <span className="mb-2 w-fit rounded-full bg-acc/12 px-3 py-0.5 text-[11px] text-acc">● All systems running · 3 warnings today</span>
-        <h1 className="text-4xl leading-tight font-bold tracking-tight">Welcome back,<br /><em className="font-serif font-normal text-acc">Dawid</em></h1>
+        <span className="mb-2 w-fit rounded-full bg-acc/12 px-3 py-0.5 text-[11px] text-acc">● {status(d)}</span>
+        <h1 className="text-4xl leading-tight font-bold tracking-tight">Welcome back,<br /><em className="font-serif font-normal text-acc">{d.user}</em></h1>
       </div>
     ),
   },
@@ -144,25 +164,26 @@ export const WIDGETS: Record<string, Widget> = {
   visits: {
     name: "Visits today", title: "", w: 3, h: 3, minW: 2, minH: 3,
     body: (d) => <Kpi icon="👁" label="Visits today" value={d.visits.toLocaleString("en")} chart={<Spark v={d.visitsTrend} />}
-      sub={<><b className="text-ok">↑ 18%</b> vs last week</>} />,
+      sub={<><b className="text-ok">{d.people}</b> logged-in people today</>} />,
   },
   online: {
     name: "Pilots online", title: "", w: 3, h: 3, minW: 2, minH: 3,
-    body: (d) => <Kpi icon="👤" label="Pilots online" value={d.online} chart={<Bars v={d.onlineTrend} />}
-      sub={<><b className="text-ok">↑ 6</b> in the last hour</>} />,
+    body: (d) => <Kpi icon="👤" label="Pilots online" value={d.online} chart={<Bars v={d.onlineTrend.slice(-10)} />}
+      sub={<>most <b className="text-ok">{Math.max(d.online, ...d.onlineTrend)}</b> in the last 30 min</>} />,
   },
   errors: {
     name: "Errors (24 h)", title: "", w: 3, h: 3, minW: 2, minH: 3,
     body: (d) => <Kpi icon="!" danger label="Errors (24 h)" value={d.errors} chart={<Bars v={d.errorTrend} color="var(--bad)" />}
-      sub={<><b className="text-bad">2 × 502</b> · 2 × ESI timeout</>} />,
+      sub={d.errorNote} />,
   },
   traffic: { name: "Site traffic", title: "Site traffic", w: 6, h: 6, minW: 4, minH: 4, body: (d) => <Traffic d={d} /> },
   pilots: {
     name: "Online now", title: "Online now", w: 3, h: 6, minW: 3, minH: 3,
     body: (d) => (
       <div className="h-full overflow-hidden">
+        {!d.pilots.length && <p className="text-xs text-mute">Nobody on the site right now.</p>}
         {d.pilots.map((p, k) => (
-          <div key={p.name} className="flex items-center gap-2.5 border-t border-line py-2 text-xs first:border-0">
+          <div key={k} className="flex items-center gap-2.5 border-t border-line py-2 text-xs first:border-0">
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: avatar[k % 5] }}>{initials(p.name)}</span>
             <div className="flex-1">{p.name}<small className="block text-[11px] text-mute">{p.where}</small></div>
             <span className={p.state === "Active" ? "text-ok" : "text-warn"}>● {p.state}</span>
@@ -175,9 +196,10 @@ export const WIDGETS: Record<string, Widget> = {
     name: "Live events", title: "Live events", w: 3, h: 6, minW: 3, minH: 3,
     body: (d) => (
       <div className="h-full overflow-hidden">
-        {d.events.map((e) => (
-          <div key={e.t} className="flex gap-2.5 border-t border-line py-1.5 text-xs first:border-0">
-            <time className="w-9 shrink-0 text-mute">{e.t}</time>{dot(e.kind)}<span>{e.text}</span>
+        {!d.events.length && <p className="text-xs text-mute">Nothing yet.</p>}
+        {d.events.map((e, k) => (
+          <div key={k} className="flex gap-2.5 border-t border-line py-1.5 text-xs first:border-0">
+            <time className="w-9 shrink-0 text-mute">{e.at ? clock(e.at) : e.t}</time>{dot(e.kind)}<span>{e.text}</span>
           </div>
         ))}
       </div>
