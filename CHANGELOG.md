@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.1] - 2026-12-15
+
+### Fixed
+- Live events from an earlier day show their date under the time.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added
