@@ -7,7 +7,8 @@ import { DEFAULT, WIDGETS } from "./widgets";
 type Saved = { items: Item[]; titles: Record<string, string>; dark: boolean };
 
 const KEY = "opsboard.v1";
-const fresh = (): Saved => ({ items: DEFAULT, titles: {}, dark: false });
+// Inside the WaBotEve panel the board starts dark, like the panel.
+const fresh = (): Saved => ({ items: DEFAULT, titles: {}, dark: location.pathname.startsWith("/ops") });
 
 function load(): Saved {
   try {
@@ -57,10 +58,11 @@ export default function App() {
 
       <main className="min-w-0 flex-1">
         <header className="mb-4 flex flex-wrap items-center gap-3">
-          <div className={pill + " text-mute"}>WaBotEve › <b className="text-ink">Control center</b></div>
+          {ops?.live ? <a href="/" className={pill + " text-mute"}>← WaBotEve › <b className="text-ink">Ops</b></a>
+            : <div className={pill + " text-mute"}>WaBotEve › <b className="text-ink">Control center</b></div>}
           <div className="flex items-center gap-2 text-xs text-mute">
             <span className="h-2 w-2 rounded-full bg-ok shadow-[0_0_0_3px] shadow-ok/25" />
-            Live · {now.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+            {ops?.live ? "Live" : "Demo data"} · {now.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {editing && (
@@ -110,7 +112,7 @@ export default function App() {
                     {w.dark && !editing && <span className="rounded-full bg-green-500/20 px-2 py-0.5 text-[10px] text-green-400">● ONLINE</span>}
                   </div>
                 )}
-                <div className="min-h-0 flex-1">{w.body(ops)}</div>
+                <div className="min-h-0 flex-1">{ops ? w.body(ops) : <span className="text-xs text-mute">Loading…</span>}</div>
               </section>
             );
           }}

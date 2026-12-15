@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0] - 2026-12-15
+
+### Added
+- Real data: inside the WaBotEve panel the page reads `/api/ops` every 5 seconds; elsewhere it falls back
+  to demo data and the header says "Demo data".
+- Server monitor shows host name, OS, uptime and load; tiles for CPU, RAM, disk, response time, load and
+  panel version.
+- Site traffic has a People tab, real day names and the value under each day.
+- Event times are shown in the browser's time zone.
+
+### Changed
+- Starts in the dark theme when opened from the panel (`/ops/`).
+- Empty states for "Online now" and "Live events".
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

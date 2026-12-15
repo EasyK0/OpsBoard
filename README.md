@@ -49,5 +49,12 @@ npm run build    # type check + production build in dist/
 
 ## Data
 
-The demo uses generated data (`src/data.ts`). On the server the same shapes come from the WaBotEve panel
-(sessions, audit log, chat) and from the [VpsStatus](https://github.com/EasyK0/VpsStatus) checker API.
+In production the build runs inside the WaBotEve web panel at `/ops/` (admins only). On start the page asks
+`/api/ops`; when that answers, it polls it every 5 seconds and shows real numbers: CPU, RAM, disk, load and
+uptime from `/proc`, the site's response time, visits and logged-in people per day, logins from the audit
+log, chat messages, who is online, errors from the bot log and HTTP 500 answers, systemd state of the bot,
+panel, Caddy and JobScout services, and the days left on the HTTPS certificate. The panel side is
+`src/wabot/panel_ops.py` in [WaBotEve](https://github.com/EasyK0/WaBotEve).
+
+Anywhere else (like the GitHub Pages demo) `/api/ops` is not there, so the page fills the same shape with
+generated data (`src/data.ts`) and says "Demo data" in the header.
