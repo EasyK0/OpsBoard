@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #eef0f8; --glow: #e4e2f6; --card: rgb(255 255 255 / .72); --line: rgb(30 30 80 / .08);
+  --ink: #141428; --mute: #7a7c95; --acc: #4f46e5; --acc2: #8b5cf6;
+  --ok: #16a34a; --warn: #f59e0b; --bad: #e11d48; --deep: #141630; --deep2: #1d2047; --side: #1b1d3d;
+}
+.dark {
+  --bg: #0d0a0c; --glow: #1a0d10; --card: rgb(28 20 23 / .78); --line: rgb(255 255 255 / .07);
+  --ink: #f2e9ea; --mute: #9a8a8d; --acc: #c8323c; --acc2: #ff6b4a; --deep: #070506; --deep2: #160b0e; --side: #120a0c;
+}
+
+@theme inline {
+  --color-bg: var(--bg); --color-card: var(--card); --color-line: var(--line); --color-ink: var(--ink);
+  --color-mute: var(--mute); --color-acc: var(--acc); --color-acc2: var(--acc2); --color-ok: var(--ok);
+  --color-warn: var(--warn); --color-bad: var(--bad); --color-deep: var(--deep); --color-deep2: var(--deep2);
+  --color-side: var(--side);
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+}
+
+body {
+  color: var(--ink);
+  background: radial-gradient(1200px 700px at 80% -10%, var(--glow), transparent),
+    radial-gradient(900px 600px at -10% 110%, var(--glow), transparent), var(--bg);
+  min-height: 100vh;
+}
+
+
+.editing .card { outline: 2px dashed color-mix(in srgb, var(--acc) 45%, transparent); outline-offset: -2px; }
