@@ -6,17 +6,23 @@ import { DEFAULT, WIDGETS } from "./widgets";
 
 type Saved = { items: Item[]; titles: Record<string, string>; dark: boolean };
 
-// Sidebar: the panel's own pages (the panel opens the tab named after "#"). The demo has no panel to open.
-const LINKS = [["🏠", "Home", "home"], ["📡", "Live", "live"], ["🗺️", "Map", "map"], ["💀", "Killboard", "kills"], ["📋", "7.62 list", "list762"], ["⚙️", "Settings", "settings"]];
+// Sidebar: the same menu as the WaBotEve panel (the panel opens the tab named after "#").
+// The demo has no panel to open, so there the entries only show the layout.
+const LINKS = [["🏠", "Home", ""], ["📡", "Live", "#live"], ["🗺️", "Map", "#map"], ["💀", "Killboard", "#kills"], ["📋", "7.62 list", "#list762"],
+  ["🏆", "Ranking", "#ranking"], ["📜", "History", "#history"], ["📊", "Statistics", "#intel"], ["💰", "Market", "#market"],
+  ["🧠", "Skill plans", "#skillplans"], ["🤖", "Bot", "#bot"], ["⚙️", "Settings", "#settings"], ["💼", "Jobs", "jobs/"], ["🖥️", "Ops", "ops/"]];
+const IN_PANEL = location.pathname.startsWith("/ops");
+const PANEL_THEME = "wabot.theme"; // the panel's own light / dark choice, shared with this page
 
 const KEY = "opsboard.v1";
 // Inside the WaBotEve panel the board starts dark, like the panel.
-const fresh = (): Saved => ({ items: DEFAULT, titles: {}, dark: location.pathname.startsWith("/ops") });
+const panelDark = () => localStorage.getItem(PANEL_THEME) !== "light";
+const fresh = (): Saved => ({ items: DEFAULT, titles: {}, dark: IN_PANEL && panelDark() });
 
 function load(): Saved {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "") as Saved;
-    return { ...s, items: s.items.filter((it) => WIDGETS[it.i]) };
+    return { ...s, items: s.items.filter((it) => WIDGETS[it.i]), dark: IN_PANEL ? panelDark() : s.dark };
   } catch {
     return fresh();
   }
@@ -31,7 +37,10 @@ export default function App() {
   const { items, titles, dark } = state;
 
   useEffect(() => localStorage.setItem(KEY, JSON.stringify(state)), [state]);
-  useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    if (IN_PANEL) localStorage.setItem(PANEL_THEME, dark ? "dark" : "light");
+  }, [dark]);
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(t);
@@ -51,15 +60,18 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen gap-4 p-4">
-      <nav className="sticky top-4 hidden h-[calc(100vh-2rem)] w-16 shrink-0 flex-col items-center gap-3 rounded-3xl bg-side py-4 text-lg text-[#aab] md:flex">
-        <i className="grid h-10 w-10 place-items-center rounded-xl bg-white font-extrabold text-acc not-italic">O</i>
-        <i title="Ops" className="grid h-10 w-10 place-items-center rounded-xl bg-acc text-white not-italic">▦</i>
-        {LINKS.map(([icon, name, tab]) => (
-          <a key={tab} title={ops?.live ? name : name + " (in the WaBotEve panel)"} href={ops?.live ? (tab === "home" ? "/" : "/#" + tab) : undefined}
-            className="grid h-10 w-10 place-items-center rounded-xl grayscale hover:bg-white/10 hover:grayscale-0">{icon}</a>
+      <nav className="sticky top-4 hidden h-[calc(100vh-2rem)] w-52 shrink-0 flex-col gap-0.5 overflow-y-auto rounded-3xl bg-side p-3 text-[13px] text-[#aab] md:flex">
+        <div className="flex items-center gap-2.5 px-2 pt-1 pb-4 text-[15px] font-bold text-white">
+          <i className="grid h-9 w-9 place-items-center rounded-xl bg-white text-acc not-italic">▲</i>Cartel Pochven
+        </div>
+        {LINKS.map(([icon, name, to]) => (
+          <a key={name} href={ops?.live ? "/" + to : undefined}
+            className={"flex items-center gap-2.5 rounded-xl px-2.5 py-2 " + (name === "Bot" ? "mt-3.5 " : "") + (name === "Ops" ? "bg-acc text-white" : "hover:bg-white/10 hover:text-white")}>
+            <i className={"w-5 text-center text-[15px] not-italic " + (name === "Ops" ? "" : "grayscale")}>{icon}</i>{name}
+          </a>
         ))}
         <span className="flex-1" />
-        <button title="Light / dark" onClick={() => update({ dark: !dark })} className="grid h-10 w-10 place-items-center">{dark ? "☀" : "☾"}</button>
+        <button title="Light / dark" onClick={() => update({ dark: !dark })} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-white">{dark ? "☀" : "☾"}</button>
       </nav>
 
       <main className="min-w-0 flex-1">
