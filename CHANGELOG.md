@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0] - 2026-12-15
+
+### Changed
+- The sidebar is the same menu as the WaBotEve panel: same entries, order and look, with Ops marked as the
+  open page. The old "O" tile is gone.
+- Inside the panel the light / dark choice is shared with the panel, so both switch together.
+
 ## [0.2.2] - 2026-12-15
 
 ### Fixed
