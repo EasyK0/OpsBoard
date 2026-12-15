@@ -20,7 +20,7 @@ export type Ops = {
   errorNote: string;
   errorTrend: number[];
   week: { days: string[]; visits: number[]; people: number[]; logins: number[]; chat: number[] };
-  pilots: { name: string; where: string; state: string }[];
+  pilots: { name: string; where: string; state: string; avatar?: string }[];
   events: { at?: number; t?: string; kind: string; text: string }[]; // at: Unix seconds (live), t: "HH:MM" (demo)
   services: { name: string; icon: string; pct: number; label: string; a: string; b: string; tone: string }[];
 };
