@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { Component, useEffect, useState, type ReactNode } from "react";
 import Grid from "./Grid";
 import { compact, type Item } from "./layout";
-import { useOps } from "./data";
+import { IN_PANEL, useOps } from "./data";
 import { DEFAULT, WIDGETS } from "./widgets";
 
 type Saved = { items: Item[]; titles: Record<string, string>; dark: boolean };
@@ -10,8 +10,7 @@ type Saved = { items: Item[]; titles: Record<string, string>; dark: boolean };
 // The demo has no panel to open, so there the entries only show the layout.
 const LINKS = [["🏠", "Home", ""], ["📡", "Live", "#live"], ["🗺️", "Map", "#map"], ["💀", "Killboard", "#kills"], ["📋", "7.62 list", "#list762"],
   ["🏆", "Ranking", "#ranking"], ["📜", "History", "#history"], ["📊", "Statistics", "#intel"], ["💰", "Market", "#market"],
-  ["🧠", "Skill plans", "#skillplans"], ["🤖", "Bot", "#bot"], ["⚙️", "Settings", "#settings"], ["💼", "Jobs", "jobs/"], ["🖥️", "Ops", "ops/"]];
-const IN_PANEL = location.pathname.startsWith("/ops");
+  ["🧠", "Skill plans", "#skillplans"], ["🤖", "Bot", "#bot"], ["⚙️", "Settings", "#settings"], ["🖥️", "Ops", "ops/"]];
 const PANEL_THEME = "wabot.theme"; // the panel's own light / dark choice, shared with this page
 
 const KEY = "opsboard.v1";
@@ -19,12 +18,36 @@ const KEY = "opsboard.v1";
 const panelDark = () => localStorage.getItem(PANEL_THEME) !== "light";
 const fresh = (): Saved => ({ items: DEFAULT, titles: {}, dark: IN_PANEL && panelDark() });
 
+// A saved layout is checked piece by piece: a damaged one gives the default layout back
+// instead of a blank page (audit 2026-12-16).
+const okItem = (it: unknown): it is Item => {
+  const o = it as Record<string, unknown>;
+  return !!o && typeof o.i === "string" && !!WIDGETS[o.i] && ["x", "y", "w", "h"].every((k) => Number.isFinite(o[k]));
+};
+
 function load(): Saved {
+  const base = fresh();
   try {
-    const s = JSON.parse(localStorage.getItem(KEY) ?? "") as Saved;
-    return { ...s, items: s.items.filter((it) => WIDGETS[it.i]), dark: IN_PANEL ? panelDark() : s.dark };
+    const s = JSON.parse(localStorage.getItem(KEY) ?? "") as Partial<Saved>;
+    const items = Array.isArray(s.items) ? s.items.filter(okItem) : [];
+    const titles = s.titles && typeof s.titles === "object" ? Object.fromEntries(
+      Object.entries(s.titles).filter(([, v]) => typeof v === "string")) : {};
+    return {
+      items: items.length ? items : base.items,
+      titles,
+      dark: IN_PANEL ? panelDark() : typeof s.dark === "boolean" ? s.dark : base.dark,
+    };
   } catch {
-    return fresh();
+    return base;
+  }
+}
+
+// One widget that cannot draw its data shows a short note; the rest of the board stays.
+class Safe extends Component<{ children: ReactNode }, { broken: boolean }> {
+  state = { broken: false };
+  static getDerivedStateFromError() { return { broken: true }; }
+  render() {
+    return this.state.broken ? <span className="text-xs text-mute">This widget could not show its data.</span> : this.props.children;
   }
 }
 
@@ -79,8 +102,8 @@ export default function App() {
           {ops?.live ? <a href="/" className={pill + " text-mute"}>← WaBotEve › <b className="text-ink">Ops</b></a>
             : <div className={pill + " text-mute"}>WaBotEve › <b className="text-ink">Control center</b></div>}
           <div className="flex items-center gap-2 text-xs text-mute">
-            <span className="h-2 w-2 rounded-full bg-ok shadow-[0_0_0_3px] shadow-ok/25" />
-            {ops?.live ? "Live" : "Demo data"} · {now.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+            <span className={"h-2 w-2 rounded-full shadow-[0_0_0_3px] " + (ops?.stale ? "bg-bad shadow-bad/25" : "bg-ok shadow-ok/25")} />
+            {ops?.stale ? <b className="text-bad">{ops.stale}</b> : ops?.live ? "Live" : "Demo data"} · {now.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {editing && (
@@ -130,7 +153,7 @@ export default function App() {
                     {w.dark && !editing && <span className="rounded-full bg-green-500/20 px-2 py-0.5 text-[10px] text-green-400">● ONLINE</span>}
                   </div>
                 )}
-                <div className="min-h-0 flex-1">{ops ? w.body(ops) : <span className="text-xs text-mute">Loading…</span>}</div>
+                <div className="min-h-0 flex-1">{ops ? <Safe>{w.body(ops)}</Safe> : <span className="text-xs text-mute">Loading…</span>}</div>
               </section>
             );
           }}
