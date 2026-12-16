@@ -129,7 +129,7 @@ function Monitor({ d }: { d: Ops }) {
 function Notes() {
   const [text, setText] = useState(() => localStorage.getItem("wcc.notes") ?? "");
   return (
-    <textarea value={text} placeholder="Notes for the next deploy…"
+    <textarea value={text} placeholder="Notes for the next deploy (kept in this browser only, no passwords)…"
       onChange={(e) => { setText(e.target.value); localStorage.setItem("wcc.notes", e.target.value); }}
       onPointerDown={(e) => e.stopPropagation()}
       className="h-full w-full resize-none rounded-xl bg-black/5 p-2 text-sm outline-none dark:bg-white/5" />

@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0] - 2026-12-16
+
+### Fixed
+- Inside the panel a failed first answer from the server no longer switches the board to made-up demo numbers
+  ("all OK"). The header shows the problem in red and the board keeps trying every 5 seconds.
+- The panel's answer is checked field by field: a missing or odd field leaves that widget empty instead of
+  blanking the page, and a widget that still cannot draw shows a short note.
+- A damaged saved layout falls back to the default layout instead of a blank page.
+
+### Changed
+- The demo shows neutral names (no owner name, provider or system version) and no JobScout service.
+- The Jobs entry is gone from the sidebar (JobScout is switched off).
+- The Pages workflow gives the publish rights to the deploy job only, pins its actions to commits and installs
+  packages without running their scripts.
+
 ## [0.3.1] - 2026-12-16
 
 ### Changed
