@@ -23,7 +23,56 @@ export type Ops = {
   pilots: { name: string; where: string; state: string; avatar?: string }[];
   events: { at?: number; t?: string; kind: string; text: string }[]; // at: Unix seconds (live), t: "HH:MM" (demo)
   services: { name: string; icon: string; pct: number; label: string; a: string; b: string; tone: string }[];
+  stale?: string; // set when the live panel did not answer: shown instead of old or made-up numbers
 };
+
+// Inside the panel the page lives under /ops/; only outside it (the demo) are numbers made up.
+export const IN_PANEL = location.pathname.startsWith("/ops");
+
+const EMPTY: Ops = {
+  live: true, user: "", version: "",
+  host: { name: "", os: "", uptime: null, load: null },
+  cpu: [], resp: [], ram: null, disk: null,
+  visits: 0, people: 0, visitsTrend: [], online: 0, onlineTrend: [],
+  errors: 0, errorNote: "", errorTrend: [],
+  week: { days: [], visits: [], people: [], logins: [], chat: [] },
+  pilots: [], events: [], services: [],
+};
+
+type Plain = Record<string, unknown>;
+const isPlain = (v: unknown): v is Plain => typeof v === "object" && v !== null && !Array.isArray(v);
+
+// Takes each field only when it has the expected type: a field missing from an older or
+// newer panel leaves its default, so one widget shows nothing instead of the page going blank.
+function fit<T>(model: T, raw: unknown): T {
+  if (Array.isArray(model)) return (Array.isArray(raw) ? raw : model) as T;
+  if (model === null) return (typeof raw === "number" ? raw : null) as T;
+  if (isPlain(model)) {
+    const src = isPlain(raw) ? raw : {};
+    return Object.fromEntries(Object.entries(model).map(([k, v]) => [k, fit(v, src[k])])) as T;
+  }
+  return (typeof raw === typeof model ? raw : model) as T;
+}
+
+export const normalize = (raw: unknown): Ops => ({
+  ...fit(EMPTY, raw),
+  host: { ...fit(EMPTY.host, isPlain(raw) ? raw.host : undefined) },
+  cpu: numbers(raw, "cpu"), resp: numbers(raw, "resp"),
+  visitsTrend: numbers(raw, "visitsTrend"), onlineTrend: numbers(raw, "onlineTrend"), errorTrend: numbers(raw, "errorTrend"),
+  week: {
+    days: (isPlain(raw) && isPlain(raw.week) && Array.isArray(raw.week.days) ? raw.week.days : []).map(String),
+    visits: numbers(isPlain(raw) ? raw.week : undefined, "visits"),
+    people: numbers(isPlain(raw) ? raw.week : undefined, "people"),
+    logins: numbers(isPlain(raw) ? raw.week : undefined, "logins"),
+    chat: numbers(isPlain(raw) ? raw.week : undefined, "chat"),
+  },
+  live: true,
+});
+
+function numbers(raw: unknown, key: string): number[] {
+  const v = isPlain(raw) ? raw[key] : undefined;
+  return Array.isArray(v) ? v.filter((n): n is number => typeof n === "number" && Number.isFinite(n)) : [];
+}
 
 const LIVE_URL = "/api/ops";
 const LIVE_SECONDS = 5;
@@ -35,8 +84,8 @@ const pulse = () => (Math.random() < 0.12 ? 55 + Math.random() * 30 : 10 + Math.
 
 function demo(): Ops {
   return {
-    live: false, user: "Dawid", version: "1.20.0",
-    host: { name: "netcup VPS", os: "Debian GNU/Linux 13 (trixie)", uptime: 33 * 86400 + 4 * 3600, load: 0.41 },
+    live: false, user: "Admin", version: "1.27.0",
+    host: { name: "Demo server", os: "Linux", uptime: 33 * 86400 + 4 * 3600, load: 0.41 },
     cpu: Array.from({ length: 40 }, pulse),
     resp: wave(40, 160, 25),
     ram: 61, disk: 38,
@@ -66,7 +115,6 @@ function demo(): Ops {
       { name: "Discord bot", icon: "🤖", pct: 100, label: "OK", a: "active", b: "0 restarts", tone: "ok" },
       { name: "Web panel", icon: "🌐", pct: 100, label: "OK", a: "active", b: "0 restarts", tone: "ok" },
       { name: "Caddy / HTTPS", icon: "🔒", pct: 100, label: "OK", a: "active", b: "1 restarts", tone: "ok" },
-      { name: "JobScout", icon: "💼", pct: 100, label: "OK", a: "active", b: "0 restarts", tone: "ok" },
       { name: "HTTPS certificate", icon: "📜", pct: 64, label: "58d", a: "valid for", b: "58 days", tone: "warn" },
     ],
   };
@@ -79,38 +127,40 @@ const step = (o: Ops): Ops => ({
   online: Math.max(20, o.online + Math.round(Math.random() * 4 - 2)),
 });
 
-/** null until the first answer says whether this is the live panel or the demo. */
+const clock = () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+/** null until the first answer. Inside the panel a failed answer is shown as such and
+ * tried again every 5 s: it never turns into made-up "all OK" numbers (audit 2026-12-16). */
 export function useOps(): Ops | null {
   const [d, setD] = useState<Ops | null>(null);
   useEffect(() => {
     let timer = 0;
-    let live = false;
     let gone = false;
+    if (!IN_PANEL) {
+      setD(demo());
+      timer = window.setInterval(() => setD((o) => (o ? step(o) : o)), 1500);
+      return () => { gone = true; clearInterval(timer); };
+    }
+    const fail = (why: string) =>
+      setD((o) => ({ ...(o ?? EMPTY), stale: `${why} · ${o && !o.stale ? "numbers from " + clock() : "trying again"}` }));
     const read = async () => {
       try {
         const r = await fetch(LIVE_URL, { credentials: "same-origin", cache: "no-store" });
-        if (r.ok && (r.headers.get("content-type") ?? "").includes("json")) {
-          const next = (await r.json()) as Ops;
-          if (!gone) setD(next);
-          live = true;
-        } else if (live && (r.status === 401 || r.status === 403)) {
+        if (r.status === 401 || r.status === 403) {
           location.href = "/"; // logged out: back to the panel's login
+        } else if (r.ok && (r.headers.get("content-type") ?? "").includes("json")) {
+          const next = normalize(await r.json());
+          if (!gone) setD(next);
+        } else if (!gone) {
+          fail(`The panel answered HTTP ${r.status}`);
         }
       } catch {
-        // no answer for a moment: keep the last numbers
+        if (!gone) fail("No answer from the panel");
       }
     };
-    void read().then(() => {
-      if (gone) return;
-      if (live) {
-        const loop = () => void read().then(() => { if (!gone) timer = window.setTimeout(loop, LIVE_SECONDS * 1000); });
-        timer = window.setTimeout(loop, LIVE_SECONDS * 1000);
-      } else {
-        setD(demo());
-        timer = window.setInterval(() => setD((o) => (o ? step(o) : o)), 1500);
-      }
-    });
-    return () => { gone = true; clearTimeout(timer); clearInterval(timer); };
+    const loop = () => void read().then(() => { if (!gone) timer = window.setTimeout(loop, LIVE_SECONDS * 1000); });
+    loop();
+    return () => { gone = true; clearTimeout(timer); };
   }, []);
   return d;
 }
