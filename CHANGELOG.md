@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.1] - 2026-12-22
+
+### Fixed
+- A drag that the browser interrupts (for example when a touch turns into scrolling) is dropped. Before, the widget
+  stayed picked up and followed the pointer until the next click.
+
 ## [0.4.0] - 2026-12-16
 
 ### Fixed

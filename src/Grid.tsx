@@ -67,6 +67,11 @@ export default function Grid({ items, editing, minSize, onChange, children }: Pr
 
   const end = () => {
     if (preview) onChange(compact(preview));
+    cancel();
+  };
+
+  // Also when the browser takes the pointer away (a touch turns into scrolling, a system dialog opens).
+  const cancel = () => {
     setDrag(null);
     setPreview(null);
   };
@@ -99,6 +104,7 @@ export default function Grid({ items, editing, minSize, onChange, children }: Pr
               onPointerDown={(e) => begin(e, it.i, "move")}
               onPointerMove={move}
               onPointerUp={end}
+              onPointerCancel={cancel}
             >
               {children(it.i)}
               {editing && !phone && (
