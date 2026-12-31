@@ -19,7 +19,7 @@ Every card can be moved, resized, removed, added back and renamed, and the layou
 - **Server monitor**: live CPU and response time lines, RAM, disk, ping, Discord bot latency, ESI errors
 - **Site**: visits today, pilots online, errors in the last 24 h, 7-day traffic (visits, logins, chat)
 - **Online now** and **Live events** (sign-ups, fight pings, HTTP errors, deploys)
-- **Services at a glance**: Discord bot, web panel, HTTPS certificate, EVE ESI, JobScout
+- **Services at a glance**: Discord bot, web panel, HTTPS certificate, EVE ESI, and JobScout where it is installed
 - **Notes** for the next deploy
 
 ## Editing
@@ -53,7 +53,7 @@ In production the build runs inside the WaBotEve web panel at `/ops/` (admins on
 `/api/ops`; when that answers, it polls it every 5 seconds and shows real numbers: CPU, RAM, disk, load and
 uptime from `/proc`, the site's response time, visits and logged-in people per day, logins from the audit
 log, chat messages, who is online, errors from the bot log and HTTP 500 answers, systemd state of the bot,
-panel, Caddy and JobScout services, and the days left on the HTTPS certificate. The panel side is
+panel and Caddy services (and JobScout where it is installed), and the days left on the HTTPS certificate. The panel side is
 `src/wabot/panel_ops.py` in [WaBotEve](https://github.com/EasyK0/WaBotEve).
 
 Anywhere else (like the GitHub Pages demo) `/api/ops` is not there, so the page fills the same shape with
