@@ -74,6 +74,13 @@ function numbers(raw: unknown, key: string): number[] {
   return Array.isArray(v) ? v.filter((n): n is number => typeof n === "number" && Number.isFinite(n)) : [];
 }
 
+// The line at the top of the board.
+export function status(d: Ops) {
+  const down = d.services.filter((s) => s.tone === "bad").length;
+  const head = !down ? "All systems running" : down === 1 ? "1 service needs attention" : `${down} services need attention`;
+  return `${head} · ${d.errors} error${d.errors === 1 ? "" : "s"} in 24 h`;
+}
+
 const LIVE_URL = "/api/ops";
 const LIVE_SECONDS = 5;
 
