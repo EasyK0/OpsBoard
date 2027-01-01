@@ -19,7 +19,7 @@ const panelDark = () => localStorage.getItem(PANEL_THEME) !== "light";
 const fresh = (): Saved => ({ items: DEFAULT, titles: {}, dark: IN_PANEL && panelDark() });
 
 // A saved layout is checked piece by piece: a damaged one gives the default layout back
-// instead of a blank page (audit 2026-12-16).
+// instead of a blank page.
 const okItem = (it: unknown): it is Item => {
   const o = it as Record<string, unknown>;
   return !!o && typeof o.i === "string" && !!WIDGETS[o.i] && ["x", "y", "w", "h"].every((k) => Number.isFinite(o[k]));
