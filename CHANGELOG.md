@@ -13,6 +13,11 @@
   says "No data yet" until the first good answer and "Status unknown" while the server does not answer. Numbers that
   are not known show a dash instead of 0, and the ONLINE badge is shown only with fresh data.
 
+### Changed
+- README: what the page is for, corrected lists of tiles and services, where the numbers come from, what can be edited
+  on narrow screens, the Node version and how to run the tests.
+- New pictures of the current page with demo data. The old GIF is gone.
+
 ## [0.4.1] - 2026-12-22
 
 ### Fixed
