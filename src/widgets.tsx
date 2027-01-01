@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
-import { status, type Ops } from "./data";
+import { status, ZONE, type Ops } from "./data";
 
 const tone: Record<string, string> = { ok: "var(--ok)", warn: "var(--warn)", bad: "var(--bad)", acc: "var(--acc)" };
 
-const path = (v: number[], w: number, h: number, max = Math.max(...v, 1)) =>
-  v.length < 2 ? "" : v.map((n, k) => `${k ? "L" : "M"}${(k / (v.length - 1)) * w} ${h - (n / max) * h * 0.9}`).join(" ");
+// slots: how many x positions the line spans (the week shows all 7 days, the line ends at today).
+const path = (v: number[], w: number, h: number, max = Math.max(...v, 1), slots = v.length) =>
+  v.length < 2 ? "" : v.map((n, k) => `${k ? "L" : "M"}${(k / (slots - 1)) * w} ${h - (n / max) * h * 0.9}`).join(" ");
 
 function Spark({ v, color = "var(--acc)" }: { v: number[]; color?: string }) {
   return (
@@ -55,7 +56,9 @@ const SERIES: Series[] = ["visits", "people", "logins", "chat"];
 function Traffic({ d }: { d: Ops }) {
   const [tab, setTab] = useState<Series>("visits");
   const v = d.week[tab];
-  const line = path(v, 600, 160, Math.max(...v, 1) * 1.15);
+  const slots = Math.max(d.week.days.length, v.length);
+  const line = path(v, 600, 160, Math.max(...v, 1) * 1.15, slots);
+  const end = ((v.length - 1) / (slots - 1)) * 600;
   return (
     <div className="flex h-full flex-col">
       <div className="mb-2 flex justify-end gap-1 text-[11px]">
@@ -72,11 +75,11 @@ function Traffic({ d }: { d: Ops }) {
           </linearGradient>
         </defs>
         {[40, 80, 120].map((y) => <line key={y} x1="0" x2="600" y1={y} y2={y} stroke="var(--line)" vectorEffect="non-scaling-stroke" />)}
-        <path d={`${line} L600 160 L0 160Z`} fill="url(#fill)" />
+        {line && <path d={`${line} L${end} 160 L0 160Z`} fill="url(#fill)" />}
         <path d={line} fill="none" stroke="var(--acc)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
       </svg>
       <div className="mt-1 flex justify-between text-[10px] text-mute">
-        {d.week.days.map((x, k) => <span key={k} className="text-center">{x}<b className="block text-ink">{v[k]}</b></span>)}
+        {d.week.days.map((x, k) => <span key={k} className="text-center">{x}<b className="block text-ink">{v[k] ?? "–"}</b></span>)}
       </div>
     </div>
   );
@@ -143,18 +146,23 @@ const initials = (n: string) => n.split(" ").map((p) => p[0]).join("");
 const avatar = ["#6366f1", "#ec4899", "#f59e0b", "#14b8a6", "#8b5cf6"];
 
 // Older events also get their day, so "09:53" under "20:18" is clearly from another day.
+const dayKey = (d: Date) => d.toLocaleDateString("en-GB", { timeZone: ZONE });
 const day = (at: number) => {
   const d = new Date(at * 1000);
-  return d.toDateString() === new Date().toDateString() ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return dayKey(d) === dayKey(new Date()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: ZONE });
 };
-const clock = (at: number) => new Date(at * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+const clock = (at: number) => new Date(at * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: ZONE });
+
+// Full class names, so the CSS build keeps them.
+const pill = (d: Ops) => !d.services.length || d.stale ? "bg-mute/12 text-mute"
+  : d.services.some((s) => s.tone === "bad") ? "bg-bad/12 text-bad" : d.errors ? "bg-warn/12 text-warn" : "bg-ok/12 text-ok";
 
 export const WIDGETS: Record<string, Widget> = {
   hello: {
     name: "Welcome", title: "", w: 9, h: 4, minW: 4, minH: 3, bare: true,
     body: (d) => (
       <div className="flex h-full flex-col justify-end">
-        <span className="mb-2 w-fit rounded-full bg-acc/12 px-3 py-0.5 text-[11px] text-acc">● {status(d)}</span>
+        <span className={"mb-2 w-fit rounded-full px-3 py-0.5 text-[11px] " + pill(d)}>● {status(d)}</span>
         <h1 className="text-4xl leading-tight font-bold tracking-tight">Welcome back,<br /><em className="font-serif font-normal text-acc">{d.user}</em></h1>
       </div>
     ),
@@ -172,7 +180,8 @@ export const WIDGETS: Record<string, Widget> = {
   },
   errors: {
     name: "Errors (24 h)", title: "", w: 3, h: 3, minW: 2, minH: 3,
-    body: (d) => <Kpi icon="!" danger label="Errors (24 h)" value={d.errors ?? "–"} chart={<Bars v={d.errorTrend} color="var(--bad)" />}
+    body: (d) => <Kpi icon={d.errors === 0 ? "✓" : "!"} danger={!!d.errors} label="Errors (24 h)" value={d.errors ?? "–"}
+      chart={<Bars v={d.errorTrend} color={d.errors === 0 ? "var(--ok)" : "var(--bad)"} />}
       sub={d.errorNote} />,
   },
   traffic: { name: "Site traffic", title: "Site traffic", w: 6, h: 6, minW: 4, minH: 4, body: (d) => <Traffic d={d} /> },

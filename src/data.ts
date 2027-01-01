@@ -27,6 +27,8 @@ export type Ops = {
 };
 
 export const IN_PANEL = location.pathname.startsWith("/ops");
+// Inside the panel times are EVE time (UTC), like the rest of the site.
+export const ZONE = IN_PANEL ? "UTC" : undefined;
 
 const EMPTY: Ops = {
   live: true, user: "", version: "",

@@ -4,6 +4,14 @@
 
 ### Changed
 - The browser tab and the path at the top of the demo both say "OpsBoard". Before, they used two other names.
+- The sidebar has the same entries as the WaBotEve panel today: My characters, Activity, EVE apps and Account are new,
+  Skill plans is gone.
+- Inside the panel the page is called "Ops · Cartel Pochven" and all times are EVE time (UTC).
+- The line with the state of the system is green, yellow or red, and grey while nothing is known. The errors card is red
+  only when there are errors.
+
+### Fixed
+- The traffic line of a week that is not over yet ends at the current day. Before, it was stretched over all seven days.
 
 ## [0.4.2] - 2027-01-01
 

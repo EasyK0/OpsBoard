@@ -1,16 +1,17 @@
 import { Component, useEffect, useState, type ReactNode } from "react";
 import Grid from "./Grid";
 import { compact, type Item } from "./layout";
-import { IN_PANEL, useOps } from "./data";
+import { IN_PANEL, useOps, ZONE } from "./data";
 import { DEFAULT, WIDGETS } from "./widgets";
 
 type Saved = { items: Item[]; titles: Record<string, string>; dark: boolean };
 
 // Sidebar: the same menu as the WaBotEve panel (the panel opens the tab named after "#").
 // The demo has no panel to open, so there the entries only show the layout.
-const LINKS = [["🏠", "Home", ""], ["📡", "Live", "#live"], ["🗺️", "Map", "#map"], ["💀", "Killboard", "#kills"], ["📋", "7.62 list", "#list762"],
-  ["🏆", "Ranking", "#ranking"], ["📜", "History", "#history"], ["📊", "Statistics", "#intel"], ["💰", "Market", "#market"],
-  ["🧠", "Skill plans", "#skillplans"], ["🤖", "Bot", "#bot"], ["⚙️", "Settings", "#settings"], ["🖥️", "Ops", "ops/"]];
+const LINKS = [["🏠", "Home", ""], ["📡", "Live", "#live"], ["🗺️", "Map", "#map"], ["🔗", "My characters", "#esi"], ["📈", "Activity", "#activity"],
+  ["💀", "Killboard", "#kills"], ["📋", "7.62 list", "#list762"], ["🏆", "Ranking", "#ranking"], ["📜", "History", "#history"],
+  ["📊", "Statistics", "#intel"], ["💰", "Market", "#market"], ["🧩", "EVE apps", "#apps"], ["👤", "Account", "#account"],
+  ["🤖", "Bot", "#bot"], ["⚙️", "Settings", "#settings"], ["🖥️", "Ops", "ops/"]];
 const PANEL_THEME = "wabot.theme"; // the panel's own light / dark choice, shared with this page
 
 const KEY = "opsboard.v1";
@@ -64,6 +65,7 @@ export default function App() {
     document.documentElement.classList.toggle("dark", dark);
     if (IN_PANEL) localStorage.setItem(PANEL_THEME, dark ? "dark" : "light");
   }, [dark]);
+  useEffect(() => { if (IN_PANEL) document.title = "Ops · Cartel Pochven"; }, []);
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(t);
@@ -99,11 +101,11 @@ export default function App() {
 
       <main className="min-w-0 flex-1">
         <header className="mb-4 flex flex-wrap items-center gap-3">
-          {ops?.live ? <a href="/" className={pill + " text-mute"}>← WaBotEve › <b className="text-ink">Ops</b></a>
+          {ops?.live ? <a href="/" className={pill + " text-mute"}>← Cartel Pochven › <b className="text-ink">Ops</b></a>
             : <div className={pill + " text-mute"}>WaBotEve › <b className="text-ink">OpsBoard</b></div>}
           <div className="flex items-center gap-2 text-xs text-mute">
             <span className={"h-2 w-2 rounded-full shadow-[0_0_0_3px] " + (!ops ? "bg-mute shadow-mute/25" : ops.stale ? "bg-bad shadow-bad/25" : "bg-ok shadow-ok/25")} />
-            {!ops ? "No data yet" : ops.stale ? <b className="text-bad">{ops.stale}</b> : ops.live ? "Live" : "Demo data"} · {now.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+            {!ops ? "No data yet" : ops.stale ? <b className="text-bad">{ops.stale}</b> : ops.live ? "Live" : "Demo data"} · {IN_PANEL ? "EVE " : ""}{now.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: ZONE })}
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {editing && (
