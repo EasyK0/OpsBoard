@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- The browser tab and the path at the top of the demo both say "OpsBoard". Before, they used two other names.
+
 ## [0.4.2] - 2027-01-01
 
 ### Added

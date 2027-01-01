@@ -100,7 +100,7 @@ export default function App() {
       <main className="min-w-0 flex-1">
         <header className="mb-4 flex flex-wrap items-center gap-3">
           {ops?.live ? <a href="/" className={pill + " text-mute"}>← WaBotEve › <b className="text-ink">Ops</b></a>
-            : <div className={pill + " text-mute"}>WaBotEve › <b className="text-ink">Control center</b></div>}
+            : <div className={pill + " text-mute"}>WaBotEve › <b className="text-ink">OpsBoard</b></div>}
           <div className="flex items-center gap-2 text-xs text-mute">
             <span className={"h-2 w-2 rounded-full shadow-[0_0_0_3px] " + (!ops ? "bg-mute shadow-mute/25" : ops.stale ? "bg-bad shadow-bad/25" : "bg-ok shadow-ok/25")} />
             {!ops ? "No data yet" : ops.stale ? <b className="text-bad">{ops.stale}</b> : ops.live ? "Live" : "Demo data"} · {now.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
