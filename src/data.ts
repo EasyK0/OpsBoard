@@ -116,7 +116,7 @@ function demo(): Ops {
       { t: "18:33", kind: "warn", text: "RAM above 60 % for 10 min" },
       { t: "18:20", kind: "acc", text: "Fight ping in Kino, 9 answers" },
       { t: "17:58", kind: "bad", text: "HTTP 502 on /api/map (Caddy)" },
-      { t: "17:40", kind: "ok", text: "Deploy 1.19.3 OK, 0 errors" },
+      { t: "17:40", kind: "ok", text: "Deploy 1.27.0 OK, 0 errors" },
     ],
     services: [
       { name: "Discord bot", icon: "🤖", pct: 100, label: "OK", a: "active", b: "0 restarts", tone: "ok" },
