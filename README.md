@@ -58,3 +58,7 @@ panel and Caddy services (and JobScout where it is installed), and the days left
 
 Anywhere else (like the GitHub Pages demo) `/api/ops` is not there, so the page fills the same shape with
 generated data (`src/data.ts`) and says "Demo data" in the header.
+
+## Licence
+
+[MIT](LICENSE)
