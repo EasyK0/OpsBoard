@@ -56,7 +56,6 @@ function fit<T>(model: T, raw: unknown): T {
 
 export const normalize = (raw: unknown): Ops => ({
   ...fit(EMPTY, raw),
-  host: { ...fit(EMPTY.host, isPlain(raw) ? raw.host : undefined) },
   cpu: numbers(raw, "cpu"), resp: numbers(raw, "resp"),
   visitsTrend: numbers(raw, "visitsTrend"), onlineTrend: numbers(raw, "onlineTrend"), errorTrend: numbers(raw, "errorTrend"),
   week: {
@@ -148,7 +147,7 @@ export function useOps(): Ops | null {
     if (!IN_PANEL) {
       setD(demo());
       timer = window.setInterval(() => setD((o) => (o ? step(o) : o)), 1500);
-      return () => { gone = true; clearInterval(timer); };
+      return () => clearInterval(timer);
     }
     const fail = (why: string) =>
       setD((o) => ({ ...(o ?? EMPTY), stale: `${why} · ${o && !o.stale ? "numbers from " + clock() : "trying again"}` }));
