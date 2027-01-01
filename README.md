@@ -51,7 +51,7 @@ GitHub Actions builds the page and runs them on every push and pull request.
 ## How it works
 
 It is built with React 19, TypeScript, Vite and Tailwind CSS 4. React is the only library that runs in the browser: the
-charts are plain SVG and HTML, and the drag-and-drop grid is my own code ([`src/Grid.tsx`](src/Grid.tsx), with the
+charts are plain SVG and HTML, and the drag-and-drop grid uses no library ([`src/Grid.tsx`](src/Grid.tsx), with the
 placing of the cards in [`src/layout.ts`](src/layout.ts)).
 
 The address of the page decides where the numbers come from ([`src/data.ts`](src/data.ts)). Under `/ops/`, where the
