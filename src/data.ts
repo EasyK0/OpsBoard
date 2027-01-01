@@ -26,7 +26,6 @@ export type Ops = {
   stale?: string; // set when the live panel did not answer: shown instead of old or made-up numbers
 };
 
-// Inside the panel the page lives under /ops/; only outside it (the demo) are numbers made up.
 export const IN_PANEL = location.pathname.startsWith("/ops");
 
 const EMPTY: Ops = {
@@ -137,8 +136,7 @@ const step = (o: Ops): Ops => ({
 
 const clock = () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
-/** null until the first answer. Inside the panel a failed answer is shown as such and
- * tried again every 5 s: it never turns into made-up "all OK" numbers. */
+/** null until the first answer. A failed answer from the panel is shown as such and tried again. */
 export function useOps(): Ops | null {
   const [d, setD] = useState<Ops | null>(null);
   useEffect(() => {
