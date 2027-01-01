@@ -102,8 +102,8 @@ export default function App() {
           {ops?.live ? <a href="/" className={pill + " text-mute"}>← WaBotEve › <b className="text-ink">Ops</b></a>
             : <div className={pill + " text-mute"}>WaBotEve › <b className="text-ink">Control center</b></div>}
           <div className="flex items-center gap-2 text-xs text-mute">
-            <span className={"h-2 w-2 rounded-full shadow-[0_0_0_3px] " + (ops?.stale ? "bg-bad shadow-bad/25" : "bg-ok shadow-ok/25")} />
-            {ops?.stale ? <b className="text-bad">{ops.stale}</b> : ops?.live ? "Live" : "Demo data"} · {now.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+            <span className={"h-2 w-2 rounded-full shadow-[0_0_0_3px] " + (!ops ? "bg-mute shadow-mute/25" : ops.stale ? "bg-bad shadow-bad/25" : "bg-ok shadow-ok/25")} />
+            {!ops ? "No data yet" : ops.stale ? <b className="text-bad">{ops.stale}</b> : ops.live ? "Live" : "Demo data"} · {now.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {editing && (
@@ -150,7 +150,7 @@ export default function App() {
                       <input value={title} onChange={(e) => rename(id, e.target.value)} onPointerDown={(e) => e.stopPropagation()}
                         className="min-w-0 flex-1 rounded-md bg-transparent outline-none focus:bg-acc/10" />
                     ) : <span className="flex-1">{title}</span>}
-                    {w.dark && !editing && <span className="rounded-full bg-green-500/20 px-2 py-0.5 text-[10px] text-green-400">● ONLINE</span>}
+                    {w.dark && !editing && ops && !ops.stale && <span className="rounded-full bg-green-500/20 px-2 py-0.5 text-[10px] text-green-400">● ONLINE</span>}
                   </div>
                 )}
                 <div className="min-h-0 flex-1">{ops ? <Safe>{w.body(ops)}</Safe> : <span className="text-xs text-mute">Loading…</span>}</div>

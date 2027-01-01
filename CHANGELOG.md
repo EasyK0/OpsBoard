@@ -8,6 +8,11 @@
   `npm test`. They use the test runner that is part of Node.
 - A GitHub workflow builds the page and runs the tests on every push and pull request.
 
+### Fixed
+- Without an answer from the server the board said "All systems running · 0 errors in 24 h" and "ONLINE". It now
+  says "No data yet" until the first good answer and "Status unknown" while the server does not answer. Numbers that
+  are not known show a dash instead of 0, and the ONLINE badge is shown only with fresh data.
+
 ## [0.4.1] - 2026-12-22
 
 ### Fixed

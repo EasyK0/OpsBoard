@@ -11,12 +11,12 @@ export type Ops = {
   resp: number[];
   ram: number | null;
   disk: number | null;
-  visits: number;
-  people: number;
+  visits: number | null; // null = not known, shown as a dash
+  people: number | null;
   visitsTrend: number[];
-  online: number;
+  online: number | null;
   onlineTrend: number[];
-  errors: number;
+  errors: number | null;
   errorNote: string;
   errorTrend: number[];
   week: { days: string[]; visits: number[]; people: number[]; logins: number[]; chat: number[] };
@@ -33,8 +33,8 @@ const EMPTY: Ops = {
   live: true, user: "", version: "",
   host: { name: "", os: "", uptime: null, load: null },
   cpu: [], resp: [], ram: null, disk: null,
-  visits: 0, people: 0, visitsTrend: [], online: 0, onlineTrend: [],
-  errors: 0, errorNote: "", errorTrend: [],
+  visits: null, people: null, visitsTrend: [], online: null, onlineTrend: [],
+  errors: null, errorNote: "", errorTrend: [],
   week: { days: [], visits: [], people: [], logins: [], chat: [] },
   pilots: [], events: [], services: [],
 };
@@ -74,11 +74,13 @@ function numbers(raw: unknown, key: string): number[] {
   return Array.isArray(v) ? v.filter((n): n is number => typeof n === "number" && Number.isFinite(n)) : [];
 }
 
-// The line at the top of the board.
+// The line at the top of the board. Only a fresh answer with services in it may say that all is well.
 export function status(d: Ops) {
+  if (!d.services.length) return "No data yet";
+  if (d.stale) return "Status unknown";
   const down = d.services.filter((s) => s.tone === "bad").length;
   const head = !down ? "All systems running" : down === 1 ? "1 service needs attention" : `${down} services need attention`;
-  return `${head} · ${d.errors} error${d.errors === 1 ? "" : "s"} in 24 h`;
+  return d.errors === null ? head : `${head} · ${d.errors} error${d.errors === 1 ? "" : "s"} in 24 h`;
 }
 
 const LIVE_URL = "/api/ops";
@@ -131,7 +133,7 @@ const step = (o: Ops): Ops => ({
   ...o,
   cpu: [...o.cpu.slice(1), pulse()],
   resp: [...o.resp.slice(1), Math.round(150 + Math.random() * 40)],
-  online: Math.max(20, o.online + Math.round(Math.random() * 4 - 2)),
+  online: Math.max(20, (o.online ?? 0) + Math.round(Math.random() * 4 - 2)),
 });
 
 const clock = () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
