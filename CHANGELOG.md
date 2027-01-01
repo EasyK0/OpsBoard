@@ -6,6 +6,7 @@
 - MIT licence.
 - Tests for the card layout (`src/layout.ts`) and for the check of the server's answer (`src/data.ts`), run with
   `npm test`. They use the test runner that is part of Node.
+- A GitHub workflow builds the page and runs the tests on every push and pull request.
 
 ## [0.4.1] - 2026-12-22
 
