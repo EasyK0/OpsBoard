@@ -1,0 +1,39 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+globalThis.location = { pathname: "/" }; // data.ts reads the address when it is loaded
+const { normalize } = await import("../src/data.ts");
+
+test("normalize: an answer that is no object gives an empty board", () => {
+  const empty = normalize({});
+  for (const raw of [null, undefined, "text", 5, [1, 2]]) assert.deepEqual(normalize(raw), empty);
+  assert.equal(empty.live, true);
+  assert.deepEqual(empty.host, { name: "", os: "", uptime: null, load: null });
+  assert.deepEqual(empty.week, { days: [], visits: [], people: [], logins: [], chat: [] });
+  for (const key of ["cpu", "resp", "pilots", "events", "services"]) assert.deepEqual(empty[key], []);
+});
+
+test("normalize: a field of the wrong type is dropped, the others stay", () => {
+  const d = normalize({
+    user: 5, version: "1.0", ram: "61", disk: 38, host: { name: "web", os: null, uptime: "long", load: 0.4 },
+    pilots: {}, services: "none", events: [{ kind: "ok", text: "hello" }], week: null,
+  });
+  assert.deepEqual([d.user, d.version, d.ram, d.disk], ["", "1.0", null, 38]);
+  assert.deepEqual(d.host, { name: "web", os: "", uptime: null, load: 0.4 });
+  assert.deepEqual([d.pilots, d.services], [[], []]);
+  assert.deepEqual(d.events, [{ kind: "ok", text: "hello" }]);
+  assert.deepEqual(d.week.visits, []);
+});
+
+test("normalize: lists of numbers keep only real numbers", () => {
+  const d = normalize({ cpu: [1, null, "2", NaN, Infinity, 3.5], errorTrend: { 0: 1 }, week: { days: ["Mon", 2], visits: [7, "x"], chat: 3 } });
+  assert.deepEqual(d.cpu, [1, 3.5]);
+  assert.deepEqual(d.errorTrend, []);
+  assert.deepEqual([d.week.days, d.week.visits, d.week.chat], [["Mon", "2"], [7], []]);
+});
+
+test("normalize: unknown fields do not get in, and an answer is always live", () => {
+  const d = normalize({ live: false, secret: "x" });
+  assert.equal(d.live, true);
+  assert.ok(!("secret" in d));
+});
