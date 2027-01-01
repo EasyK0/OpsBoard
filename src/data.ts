@@ -139,7 +139,7 @@ const step = (o: Ops): Ops => ({
 const clock = () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 /** null until the first answer. Inside the panel a failed answer is shown as such and
- * tried again every 5 s: it never turns into made-up "all OK" numbers (audit 2026-12-16). */
+ * tried again every 5 s: it never turns into made-up "all OK" numbers. */
 export function useOps(): Ops | null {
   const [d, setD] = useState<Ops | null>(null);
   useEffect(() => {

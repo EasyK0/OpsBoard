@@ -34,7 +34,7 @@
 - A damaged saved layout falls back to the default layout instead of a blank page.
 
 ### Changed
-- The demo shows neutral names (no owner name, provider or system version) and only the services of the panel.
+- The demo shows neutral names and only the services of the panel.
 - An entry that is no longer used is gone from the sidebar.
 - The Pages workflow gives the publish rights to the deploy job only, pins its actions to commits and installs
   packages without running their scripts.
