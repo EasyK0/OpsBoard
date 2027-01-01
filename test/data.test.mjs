@@ -46,3 +46,17 @@ test("status: counts the services that are down and the errors", () => {
   assert.equal(status(board(["ok", "bad"], 1)), "1 service needs attention · 1 error in 24 h");
   assert.equal(status(board(["bad", "bad"], 4)), "2 services need attention · 4 errors in 24 h");
 });
+
+test("status: a state that is not known is never called good", () => {
+  const lost = "The panel answered HTTP 404 · trying again";
+  assert.equal(status({ ...normalize({}), stale: lost }), "No data yet"); // the first answer failed
+  assert.equal(status(normalize({ user: "Admin", errors: 0 })), "No data yet"); // an answer without services
+  assert.equal(status({ ...board(["ok"], 0), stale: lost }), "Status unknown"); // it answered before, now it does not
+  assert.equal(status({ ...board(["bad"], 3), stale: lost }), "Status unknown");
+  assert.equal(status(board(["ok"], undefined)), "All systems running"); // no error count in the answer
+});
+
+test("normalize: a missing counter is unknown, not zero", () => {
+  const d = normalize({ visits: 0, online: "3" });
+  assert.deepEqual([d.visits, d.people, d.online, d.errors], [0, null, null, null]);
+});

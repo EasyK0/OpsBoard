@@ -162,17 +162,17 @@ export const WIDGETS: Record<string, Widget> = {
   monitor: { name: "Server monitor", title: "Server monitor", w: 3, h: 12, minW: 3, minH: 8, dark: true, body: (d) => <Monitor d={d} /> },
   visits: {
     name: "Visits today", title: "", w: 3, h: 3, minW: 2, minH: 3,
-    body: (d) => <Kpi icon="👁" label="Visits today" value={d.visits.toLocaleString("en")} chart={<Spark v={d.visitsTrend} />}
-      sub={<><b className="text-ok">{d.people}</b> logged-in people today</>} />,
+    body: (d) => <Kpi icon="👁" label="Visits today" value={d.visits?.toLocaleString("en") ?? "–"} chart={<Spark v={d.visitsTrend} />}
+      sub={<><b className="text-ok">{d.people ?? "–"}</b> logged-in people today</>} />,
   },
   online: {
     name: "Pilots online", title: "", w: 3, h: 3, minW: 2, minH: 3,
-    body: (d) => <Kpi icon="👤" label="Pilots online" value={d.online} chart={<Bars v={d.onlineTrend.slice(-10)} />}
-      sub={<>most <b className="text-ok">{Math.max(d.online, ...d.onlineTrend)}</b> in the last 30 min</>} />,
+    body: (d) => <Kpi icon="👤" label="Pilots online" value={d.online ?? "–"} chart={<Bars v={d.onlineTrend.slice(-10)} />}
+      sub={<>most <b className="text-ok">{d.online === null ? "–" : Math.max(d.online, ...d.onlineTrend)}</b> in the last 30 min</>} />,
   },
   errors: {
     name: "Errors (24 h)", title: "", w: 3, h: 3, minW: 2, minH: 3,
-    body: (d) => <Kpi icon="!" danger label="Errors (24 h)" value={d.errors} chart={<Bars v={d.errorTrend} color="var(--bad)" />}
+    body: (d) => <Kpi icon="!" danger label="Errors (24 h)" value={d.errors ?? "–"} chart={<Bars v={d.errorTrend} color="var(--bad)" />}
       sub={d.errorNote} />,
   },
   traffic: { name: "Site traffic", title: "Site traffic", w: 6, h: 6, minW: 4, minH: 4, body: (d) => <Traffic d={d} /> },
@@ -180,7 +180,7 @@ export const WIDGETS: Record<string, Widget> = {
     name: "Online now", title: "Online now", w: 3, h: 6, minW: 3, minH: 3,
     body: (d) => (
       <div className="h-full overflow-hidden">
-        {!d.pilots.length && <p className="text-xs text-mute">Nobody on the site right now.</p>}
+        {!d.pilots.length && <p className="text-xs text-mute">{d.online === null ? "No data yet." : "Nobody on the site right now."}</p>}
         {d.pilots.map((p, k) => (
           <div key={k} className="flex items-center gap-2.5 border-t border-line py-2 text-xs first:border-0">
             {p.avatar
