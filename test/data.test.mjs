@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 globalThis.location = { pathname: "/" }; // data.ts reads the address when it is loaded
-const { normalize } = await import("../src/data.ts");
+const { normalize, status } = await import("../src/data.ts");
 
 test("normalize: an answer that is no object gives an empty board", () => {
   const empty = normalize({});
@@ -36,4 +36,13 @@ test("normalize: unknown fields do not get in, and an answer is always live", ()
   const d = normalize({ live: false, secret: "x" });
   assert.equal(d.live, true);
   assert.ok(!("secret" in d));
+});
+
+const service = (tone) => ({ name: "Web", icon: "", pct: 100, label: "OK", a: "", b: "", tone });
+const board = (tones, errors) => normalize({ services: tones.map(service), errors });
+
+test("status: counts the services that are down and the errors", () => {
+  assert.equal(status(board(["ok", "warn"], 0)), "All systems running · 0 errors in 24 h");
+  assert.equal(status(board(["ok", "bad"], 1)), "1 service needs attention · 1 error in 24 h");
+  assert.equal(status(board(["bad", "bad"], 4)), "2 services need attention · 4 errors in 24 h");
 });

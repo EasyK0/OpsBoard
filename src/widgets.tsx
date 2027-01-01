@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import type { Ops } from "./data";
+import { status, type Ops } from "./data";
 
 const tone: Record<string, string> = { ok: "var(--ok)", warn: "var(--warn)", bad: "var(--bad)", acc: "var(--acc)" };
 
@@ -148,12 +148,6 @@ const day = (at: number) => {
   return d.toDateString() === new Date().toDateString() ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 };
 const clock = (at: number) => new Date(at * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-
-function status(d: Ops) {
-  const down = d.services.filter((s) => s.tone === "bad").length;
-  const head = !down ? "All systems running" : down === 1 ? "1 service needs attention" : `${down} services need attention`;
-  return `${head} · ${d.errors} error${d.errors === 1 ? "" : "s"} in 24 h`;
-}
 
 export const WIDGETS: Record<string, Widget> = {
   hello: {
