@@ -32,7 +32,8 @@ them back with "Add widget". The notes card is not on the board at first, so add
 default layout and titles. The layout, the titles and the theme are saved in the browser.
 
 Moving and resizing need a wide window. On a narrow screen cards can only be added, removed and renamed. The welcome card
-and the three number cards have no title to rename. In the demo the entries of the sidebar do not open anything.
+and the three number cards have no title to rename. The sidebar is the menu of the
+WaBotEve panel. In the demo its other pages are greyed out, because there is no panel behind it.
 
 ## Install and run
 

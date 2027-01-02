@@ -7,7 +7,7 @@ import { DEFAULT, WIDGETS } from "./widgets";
 type Saved = { items: Item[]; titles: Record<string, string>; dark: boolean };
 
 // Sidebar: the same menu as the WaBotEve panel (the panel opens the tab named after "#").
-// The demo has no panel to open, so there the entries only show the layout.
+// The demo has no panel to open, so there the entries are greyed out, with a note below them.
 const LINKS = [["🏠", "Home", ""], ["📡", "Live", "#live"], ["🗺️", "Map", "#map"], ["🔗", "My characters", "#esi"], ["📈", "Activity", "#activity"],
   ["💀", "Killboard", "#kills"], ["📋", "7.62 list", "#list762"], ["🏆", "Ranking", "#ranking"], ["📜", "History", "#history"],
   ["📊", "Statistics", "#intel"], ["💰", "Market", "#market"], ["🧩", "EVE apps", "#apps"], ["👤", "Account", "#account"],
@@ -91,10 +91,11 @@ export default function App() {
         </div>
         {LINKS.map(([icon, name, to]) => (
           <a key={name} href={ops?.live ? "/" + to : undefined}
-            className={"flex items-center gap-2.5 rounded-xl px-2.5 py-2 " + (name === "Bot" ? "mt-3.5 " : "") + (name === "Ops" ? "bg-acc text-white" : "hover:bg-white/10 hover:text-white")}>
+            className={"flex items-center gap-2.5 rounded-xl px-2.5 py-2 " + (name === "Bot" ? "mt-3.5 " : "") + (name === "Ops" ? "bg-acc text-white" : IN_PANEL ? "hover:bg-white/10 hover:text-white" : "cursor-default opacity-45")}>
             <i className={"w-5 text-center text-[15px] not-italic " + (name === "Ops" ? "" : "grayscale")}>{icon}</i>{name}
           </a>
         ))}
+        {!IN_PANEL && <p className="px-2.5 pt-3 text-xs">The grey entries are pages of the WaBotEve panel. They are not part of this demo.</p>}
         <span className="flex-1" />
         <button title="Light / dark" onClick={() => update({ dark: !dark })} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-white">{dark ? "☀" : "☾"}</button>
       </nav>
